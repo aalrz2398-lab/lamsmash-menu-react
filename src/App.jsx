@@ -12,14 +12,14 @@ const menu = [
   { id: 'steak', cat: 'برجر', en: 'Steak', ar: 'استيك | Steak', img: '/steak.jpg', options: [{ label: 'وجبة', price: 37 }, { label: 'سندوتش', price: 27 }] },
   { id: 'spiced', cat: 'فرايز وإضافات', en: 'SPICED FRIES', ar: 'فرايز مبهر', img: IMG + 'fr.jpg', options: [{ label: 'طلب', price: 8 }] },
   { id: 'truffle', cat: 'فرايز وإضافات', en: 'TRUFFLE FRIES', ar: 'فرايز ترافل', img: IMG + 'tr.jpg', options: [{ label: 'طلب', price: 26 }] },
-  { id: 'choco', cat: 'فرايز وإضافات', en: 'CHOCO CRUMBLE', ar: 'شوكو كرمبل', img: IMG + 'ha.jpg', options: [{ label: 'طلب', price: 26 }] },
+  { id: 'parmesan', cat: 'فرايز وإضافات', en: 'PARMESAN', ar: 'برميزان', img: null, options: [{ label: 'طلب', price: 26 }] },
   { id: 'sauces', cat: 'فرايز وإضافات', en: 'SAUCES', ar: 'صوص لام سماش + صوص كلاسيك', img: IMG + 'so.jpg', options: [{ label: 'طلب', price: 3 }] },
 ];
 
 function Card({ item, index, onAdd }) {
   return (
     <article className="card reveal" style={{ transitionDelay: `${(index % 3) * 90}ms` }}>
-      <div className="img-wrap"><img src={item.img} alt={item.en} loading="lazy" /></div>
+      {item.img ? <div className="img-wrap"><img src={item.img} alt={item.en} loading="lazy" /></div> : <div className="no-img">🧀<span>{item.ar}</span></div>}
       <h3>{item.en}</h3>
       <h4>{item.ar}</h4>
       <div className="options">
@@ -34,10 +34,9 @@ function Card({ item, index, onAdd }) {
 }
 
 export default function App() {
-  const [cart, setCart] = useState({}); // key -> {name, label, price, qty}
+  const [cart, setCart] = useState({});
   const [open, setOpen] = useState(false);
   const [toast, setToast] = useState('');
-
   useEffect(() => {
     const io = new IntersectionObserver(
       (entries) => entries.forEach(e => e.isIntersecting && e.target.classList.add('visible')),
@@ -46,7 +45,6 @@ export default function App() {
     document.querySelectorAll('.reveal').forEach(el => io.observe(el));
     return () => io.disconnect();
   }, []);
-
   const add = (item, opt) => {
     const key = `${item.id}-${opt.label}`;
     setCart(c => ({ ...c, [key]: { name: item.ar, label: opt.label, price: opt.price, qty: (c[key]?.qty || 0) + 1 } }));
@@ -59,7 +57,6 @@ export default function App() {
     if (next[key].qty <= 0) delete next[key];
     return next;
   });
-
   const lines = Object.entries(cart);
   const count = lines.reduce((s, [, v]) => s + v.qty, 0);
   const total = lines.reduce((s, [, v]) => s + v.qty * v.price, 0);
@@ -67,7 +64,6 @@ export default function App() {
     const text = ['طلب جديد من منيو LAM SMASH 🍔', ...lines.map(([, v]) => `• ${v.name} (${v.label}) × ${v.qty} = ${v.qty * v.price} ر.س`), `الإجمالي: ${total} ر.س`].join('\n');
     return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
   }, [cart, total]);
-
   const cats = [...new Set(menu.map(m => m.cat))];
   return (
     <main className="page">
@@ -110,5 +106,4 @@ export default function App() {
     </main>
   );
 }
-
 // زر طلب واتساب يفتح: https://wa.me/966580110139 مع نص الطلب من السلة
