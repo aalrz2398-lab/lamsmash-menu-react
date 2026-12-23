@@ -53,3 +53,7 @@ body { margin: 0; font-family: system-ui, 'Segoe UI', Tahoma, Arial, sans-serif;
 .total { display: flex; justify-content: space-between; font-size: 20px; padding: 16px 4px; border-top: 1px dashed rgba(255,255,255,.3); }
 .order-btn { display: block; text-align: center; background: linear-gradient(135deg, #25d366, #128c7e); color: #fff; text-decoration: none; font-weight: 800; font-size: 19px; padding: 16px; border-radius: 14px; transition: transform .25s ease, filter .25s ease; animation: pulse 2.2s ease-in-out infinite; }
 .order-btn:hover { transform: translateY(-2px) scale(1.01); filter: brightness(1.07); }
+
+.no-img { align-content: center; gap: 6px; background: linear-gradient(160deg, rgba(253,230,138,.22), rgba(255,255,255,.06)); transition: transform .6s ease; }
+.no-img span { font-size: 26px; font-weight: 800; color: #fde68a; }
+.card:hover .no-img { transform: scale(1.04); }
