@@ -6,38 +6,48 @@ const menu = [
   { id:'bacon', cat:'برجر', en:'LAM SMASH BACON BURGER', ar:'برجر لام سماش بيكن', img:IMG+'bk.jpg', options:[{label:'وجبة',price:36},{label:'برقر',price:27}] },
   { id:'maple', cat:'برجر', en:'MAPLE CHICKEN BURGER', ar:'برجر ميبل دجاج', img:IMG+'me.jpg', options:[{label:'وجبة',price:36},{label:'برقر',price:27}] },
   { id:'classic', cat:'برجر', en:'CLASSIC CHICKEN BURGER', ar:'برجر دجاج كلاسيك', img:IMG+'cl.jpg', options:[{label:'وجبة',price:30},{label:'برقر',price:20}] },
-  { id:'steak', cat:'برجر', en:'Steak', ar:'استيك | Steak', img:'/steak.jpg', options:[{label:'وجبة',price:37},{label:'سندوتش',price:27}] },
+  { id:'steak', cat:'برجر', en:'STEAK SANDWICH', ar:'استيك', img:IMG+'steak.jpg', options:[{label:'وجبة',price:37},{label:'سندوتش',price:27}] },
   { id:'spiced', cat:'فرايز وإضافات', en:'SPICED FRIES', ar:'فرايز مبهر', img:IMG+'fr.jpg', options:[{label:'طلب',price:8}] },
   { id:'truffle', cat:'فرايز وإضافات', en:'TRUFFLE FRIES', ar:'فرايز ترافل', img:IMG+'tr.jpg', options:[{label:'طلب',price:26}] },
-  { id:'parmesan', cat:'فرايز وإضافات', en:'PARMESAN', ar:'برميزان', img:IMG+'parmesan.jpg', options:[{label:'طلب',price:26}] },
-  { id:'sauces', cat:'فرايز وإضافات', en:'SAUCES', ar:'صوص لام سماش + صوص كلاسيك', img:IMG+'so.jpg', options:[{label:'طلب',price:3}] },
+  { id:'parmesan', cat:'فرايز وإضافات', en:'PARMESAN FRIES', ar:'برميزان فرايز', img:IMG+'parmesan.jpg', options:[{label:'طلب',price:26}] },
+  { id:'sauces', cat:'فرايز وإضافات', en:'LAM SMASH SAUCE + CLASSIC SAUCE', ar:'صوص لام سماش + صوص كلاسيك', img:IMG+'so.jpg', options:[{label:'طلب',price:3}] },
 ];
-function Card({ item, index, onAdd }) {
+const T = {
+  ar:{toggle:'English',hero:'منيو لام سماش الحديث — أضف أصنافك إلى السلة واطلب عبر واتساب',qrTitle:'📷 امسح رمز QR لفتح المنيو',qrSub:'وجّه كاميرا جوالك إلى الرمز لفتح موقع LAM SMASH مباشرة',qrDownload:'⬇ تحميل رمز QR',qrPrint:'🖨 طباعة رمز QR',cart:'🛒 السلة',call:'📞 اتصل الحين',cartTitle:'سلة الطلب',order:'إرسال الطلب عبر واتساب 💬',add:'أضف',currency:'ر.س',empty:'السلة فارغة — أضف صنفاً من المنيو',total:'الإجمالي',cats:{'برجر':'برجر','فرايز وإضافات':'فرايز وإضافات'},labels:{'وجبة':'وجبة','برقر':'برقر','سندوتش':'سندوتش','طلب':'طلب'},added:(n,l)=>`أُضيف ${n} (${l}) إلى السلة 🛒`,waHead:'طلب جديد من منيو LAM SMASH 🍔',waTotal:'الإجمالي'},
+  en:{toggle:'العربية',hero:'The modern LAM SMASH menu — add your items to the cart and order via WhatsApp',qrTitle:'📷 Scan the QR code to open the menu',qrSub:'Point your phone camera at the code to open the LAM SMASH site',qrDownload:'⬇ Download QR code',qrPrint:'🖨 Print QR code',cart:'🛒 Cart',call:'📞 Call now',cartTitle:'Your cart',order:'Send order via WhatsApp 💬',add:'Add',currency:'SAR',empty:'Your cart is empty — add an item from the menu',total:'Total',cats:{'برجر':'Burgers','فرايز وإضافات':'Fries & Sides'},labels:{'وجبة':'Meal','برقر':'Burger','سندوتش':'Sandwich','طلب':'Order'},added:(n,l)=>`Added ${n} (${l}) to cart 🛒`,waHead:'New order from LAM SMASH menu 🍔',waTotal:'Total'}
+};
+function Card({ item, index, lang, onAdd }) {
+  const t = T[lang];
+  const name = lang === 'en' ? item.en : item.ar;
   return (<article className="card reveal" style={{ transitionDelay: `${(index % 3) * 90}ms` }}>
-    {item.img ? <div className="img-wrap"><img src={item.img} alt={item.en} loading="lazy" /></div> : <div className="no-img">🧀<span>{item.ar}</span></div>}
-    <h3>{item.en}</h3><h4>{item.ar}</h4>
-    <div className="options">{item.options.map(opt => <button key={opt.label} className="add-btn" onClick={() => onAdd(item, opt)}><span>{opt.label} · {opt.price} ر.س</span><span className="plus">+ أضف</span></button>)}</div>
+    {item.img ? <div className="img-wrap"><img src={item.img} alt={name} loading="lazy" /></div> : <div className="no-img">🧀<span>{name}</span></div>}
+    <h3>{name}</h3>
+    <div className="options">{item.options.map(opt => <button key={opt.label} className="add-btn" onClick={() => onAdd(item, opt)}><span>{t.labels[opt.label]} · {opt.price} {t.currency}</span><span className="plus">+ {t.add}</span></button>)}</div>
   </article>);
 }
 export default function App() {
+  const [lang, setLang] = useState(() => localStorage.getItem('lam-lang') === 'en' ? 'en' : 'ar');
   const [cart, setCart] = useState({});
   const [open, setOpen] = useState(false);
   const [toast, setToast] = useState('');
-  useEffect(() => { const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('visible')), { threshold: .12 }); document.querySelectorAll('.reveal').forEach(el => io.observe(el)); return () => io.disconnect(); }, []);
-  const add = (item, opt) => { const key = `${item.id}-${opt.label}`; setCart(c => ({ ...c, [key]: { name:item.ar, label:opt.label, price:opt.price, qty:(c[key]?.qty||0)+1 } })); setToast(`أُضيف ${item.ar} (${opt.label}) إلى السلة 🛒`); setTimeout(() => setToast(''), 1800); };
+  const t = T[lang];
+  useEffect(() => { localStorage.setItem('lam-lang', lang); document.documentElement.lang = lang; document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl'; }, [lang]);
+  useEffect(() => { const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('visible')), { threshold: .12 }); document.querySelectorAll('.reveal').forEach(el => io.observe(el)); return () => io.disconnect(); }, [lang]);
+  const nameOf = (id) => { const item = menu.find(m => m.id === id); return lang === 'en' ? item.en : item.ar; };
+  const add = (item, opt) => { const key = `${item.id}-${opt.label}`; setCart(c => ({ ...c, [key]: { id:item.id, label:opt.label, price:opt.price, qty:(c[key]?.qty || 0) + 1 } })); setToast(t.added(lang === 'en' ? item.en : item.ar, t.labels[opt.label])); setTimeout(() => setToast(''), 1800); };
   const changeQty = (key, delta) => setCart(c => { const next = { ...c }; next[key] = { ...next[key], qty: next[key].qty + delta }; if (next[key].qty <= 0) delete next[key]; return next; });
   const lines = Object.entries(cart);
-  const count = lines.reduce((s,[,v]) => s+v.qty, 0);
-  const total = lines.reduce((s,[,v]) => s+v.qty*v.price, 0);
-  const orderUrl = useMemo(() => { const text = ['طلب جديد من منيو LAM SMASH 🍔', ...lines.map(([,v]) => `• ${v.name} (${v.label}) × ${v.qty} = ${v.qty*v.price} ر.س`), `الإجمالي: ${total} ر.س`].join('\n'); return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`; }, [cart,total]);
+  const count = lines.reduce((s, [, v]) => s + v.qty, 0);
+  const total = lines.reduce((s, [, v]) => s + v.qty * v.price, 0);
+  const orderUrl = useMemo(() => { const text = [t.waHead, ...lines.map(([, v]) => `• ${nameOf(v.id)} (${t.labels[v.label]}) ×${v.qty} = ${v.qty * v.price} ${t.currency}`), `${t.waTotal}: ${total} ${t.currency}`].join('\n'); return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`; }, [cart, lang]);
   const cats = [...new Set(menu.map(m => m.cat))];
   return (<main className="page">
-    <header className="hero reveal visible"><p className="menu-word">MENU</p><h1>LAM SMASH BURGER</h1><p>منيو لام سماش الحديث — أضف أصنافك إلى السلة واطلب عبر واتساب</p></header>
-    {cats.map(cat => <section key={cat}><h2 className="section reveal">{cat}</h2><div className="grid">{menu.filter(m => m.cat===cat).map((item,i) => <Card key={item.id} item={item} index={i} onAdd={add} />)}</div></section>)}
-    <section className="qr-section reveal" id="qr"><h2>📷 امسح رمز QR لفتح المنيو</h2><p>وجّه كاميرا جوالك إلى الرمز لفتح موقع LAM SMASH مباشرة</p><a href="https://aalrz2398-lab.github.io/LaMm/" aria-label="رابط موقع LAM SMASH"><img className="qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=12&data=https%3A%2F%2Faalrz2398-lab.github.io%2FLaMm%2F" alt="رمز QR لموقع LAM SMASH https://aalrz2398-lab.github.io/LaMm/" width="260" height="260" /></a><p className="qr-url" dir="ltr">https://aalrz2398-lab.github.io/LaMm/</p><div className="qr-actions"><a className="qr-btn" href="https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=20&data=https%3A%2F%2Faalrz2398-lab.github.io%2FLaMm%2F" download="lamsmash-qr.png" target="_blank" rel="noreferrer">⬇ تحميل رمز QR</a><button className="qr-btn" type="button" onClick={() => window.print()}>🖨 طباعة رمز QR</button></div></section>
-    <button className="cart-fab" onClick={() => setOpen(true)}>🛒 السلة{count>0 && <span className="cart-count">{count}</span>}</button>
-    <a className="call" href="tel:0580110139">📞 اتصل الحين</a>
+    <header className="hero reveal visible"><button className="qr-btn" type="button" style={{ marginBottom: 14 }} onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}>🌐 {t.toggle}</button><p className="menu-word">MENU</p><h1>LAM SMASH BURGER</h1><p>{t.hero}</p></header>
+    {cats.map(cat => <section key={cat}><h2 className="section reveal">{t.cats[cat]}</h2><div className="grid">{menu.filter(m => m.cat === cat).map((item, i) => <Card key={item.id} item={item} index={i} lang={lang} onAdd={add} />)}</div></section>)}
+    <section className="qr-section reveal" id="qr"><h2>{t.qrTitle}</h2><p>{t.qrSub}</p><a href="https://aalrz2398-lab.github.io/LaMm/"><img className="qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=12&data=https%3A%2F%2Faalrz2398-lab.github.io%2FLaMm%2F" alt="QR LAM SMASH" /></a><p className="qr-url" dir="ltr">https://aalrz2398-lab.github.io/LaMm/</p><div className="qr-actions"><a className="qr-btn" href="https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=20&data=https%3A%2F%2Faalrz2398-lab.github.io%2FLaMm%2F" download="lamsmash-qr.png" target="_blank" rel="noreferrer">{t.qrDownload}</a><button className="qr-btn" type="button" onClick={() => window.print()}>{t.qrPrint}</button></div></section>
+    <button className="cart-fab" onClick={() => setOpen(true)}>{t.cart}{count > 0 && <span className="cart-count">{count}</span>}</button>
+    <a className="call" href="tel:0580110139">{t.call}</a>
     {toast && <div className="toast">{toast}</div>}
-    {open && <div className="overlay" onClick={() => setOpen(false)}><aside className="drawer" onClick={e => e.stopPropagation()}><div className="drawer-head"><h2>🛒 سلة الطلب</h2><button className="close" onClick={() => setOpen(false)}>✕</button></div>{lines.length===0 ? <p className="empty">السلة فارغة — أضف صنفاً من المنيو</p> : <>{lines.map(([key,v]) => <div className="cart-line" key={key}><div><strong>{v.name}</strong><small>{v.label} · {v.price} ر.س</small></div><div className="qty"><button onClick={() => changeQty(key,1)}>+</button><span>{v.qty}</span><button onClick={() => changeQty(key,-1)}>−</button></div><strong>{v.qty*v.price} ر.س</strong></div>)}<div className="total"><span>الإجمالي</span><strong>{total} ر.س</strong></div><a className="order-btn" href={orderUrl} target="_blank" rel="noreferrer">طلب عبر واتساب 💬</a></>}</aside></div>}
+    {open && <div className="overlay" onClick={() => setOpen(false)}><aside className="drawer" onClick={e => e.stopPropagation()}><div className="drawer-head"><h2>{t.cartTitle}</h2><button className="close" onClick={() => setOpen(false)}>✕</button></div>{lines.length === 0 ? <p className="empty">{t.empty}</p> : <>{lines.map(([key, v]) => <div className="cart-line" key={key}><div><strong>{nameOf(v.id)}</strong><small>{t.labels[v.label]} · {v.price} {t.currency}</small></div><div className="qty"><button onClick={() => changeQty(key, -1)}>−</button><b>{v.qty}</b><button onClick={() => changeQty(key, 1)}>+</button></div></div>)}<div className="total"><span>{t.total}</span><strong>{total} {t.currency}</strong></div><a className="order-btn" href={orderUrl} target="_blank" rel="noreferrer">{t.order}</a></>}</aside></div>}
   </main>);
 }
