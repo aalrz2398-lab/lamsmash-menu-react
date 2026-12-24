@@ -9,7 +9,7 @@ const menu = [
   { id:'steak', cat:'برجر', en:'Steak', ar:'استيك | Steak', img:'/steak.jpg', options:[{label:'وجبة',price:37},{label:'سندوتش',price:27}] },
   { id:'spiced', cat:'فرايز وإضافات', en:'SPICED FRIES', ar:'فرايز مبهر', img:IMG+'fr.jpg', options:[{label:'طلب',price:8}] },
   { id:'truffle', cat:'فرايز وإضافات', en:'TRUFFLE FRIES', ar:'فرايز ترافل', img:IMG+'tr.jpg', options:[{label:'طلب',price:26}] },
-  { id:'parmesan', cat:'فرايز وإضافات', en:'PARMESAN', ar:'برميزان', img:null, options:[{label:'طلب',price:26}] },
+  { id:'parmesan', cat:'فرايز وإضافات', en:'PARMESAN', ar:'برميزان', img:IMG+'parmesan.jpg', options:[{label:'طلب',price:26}] },
   { id:'sauces', cat:'فرايز وإضافات', en:'SAUCES', ar:'صوص لام سماش + صوص كلاسيك', img:IMG+'so.jpg', options:[{label:'طلب',price:3}] },
 ];
 function Card({ item, index, onAdd }) {
