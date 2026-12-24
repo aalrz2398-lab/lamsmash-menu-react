@@ -57,3 +57,13 @@ body { margin: 0; font-family: system-ui, 'Segoe UI', Tahoma, Arial, sans-serif;
 .no-img { align-content: center; gap: 6px; background: linear-gradient(160deg, rgba(253,230,138,.22), rgba(255,255,255,.06)); transition: transform .6s ease; }
 .no-img span { font-size: 26px; font-weight: 800; color: #fde68a; }
 .card:hover .no-img { transform: scale(1.04); }
+
+.qr-section { margin: 48px auto 0; max-width: 520px; text-align: center; background: rgba(255,255,255,.08); border: 2px solid #14532d; border-radius: 24px; padding: 30px 22px; transition: transform .4s ease, box-shadow .4s ease, opacity .7s ease; }
+.qr-section:hover { transform: translateY(-5px); box-shadow: 0 24px 45px rgba(0,0,0,.45); }
+.qr-img { background: #fff; border-radius: 18px; padding: 10px; max-width: 100%; height: auto; transition: transform .4s ease; }
+.qr-section:hover .qr-img { transform: scale(1.04); }
+.qr-url { color: #7dd3fc; font-weight: 700; word-break: break-all; }
+.qr-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+.qr-btn { font: inherit; font-weight: 800; color: #fff; background: linear-gradient(135deg,#25d366,#128c7e); border: 0; border-radius: 999px; padding: 13px 24px; cursor: pointer; text-decoration: none; transition: transform .25s ease, filter .25s ease; }
+.qr-btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+@media print { body { background: #fff; } .hero, .grid, .section, .cart-fab, .call, .toast, .overlay, .qr-actions { display: none !important; } .qr-section { border: 2px solid #14532d; color: #111; background: #fff; opacity: 1 !important; transform: none !important; } .qr-url { color: #111; } }
